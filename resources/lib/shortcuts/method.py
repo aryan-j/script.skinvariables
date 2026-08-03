@@ -29,15 +29,17 @@ def get_item_from_listitem(item=None, value_pairs=None, listitem='Container.List
 
 
 class MenuNode():
-    def __init__(self, skin, menufiles=None, levels=1):
+    def __init__(self, skin, menufiles=None, menulabels=None, levels=1):
         self.skin = skin
         self.menufiles = menufiles or []
+        self.menulabels = menulabels or self.menufiles
         self.levels = int(levels)
 
     def select_menu(self):
         if not self.menufiles:
             return
-        x = xbmcgui.Dialog().select(get_localized(32069), self.menufiles)
+        labels = self.menulabels if len(self.menulabels) == len(self.menufiles) else self.menufiles
+        x = xbmcgui.Dialog().select(get_localized(32069), labels)
         if x == -1:
             return
         return self.menufiles[x]
@@ -82,7 +84,7 @@ class MenuNode():
         lgsn.do_refresh()
 
 
-def set_listitem_to_menunode(set_listitem_to_menunode, skin, label=None, icon=None, path=None, target=None, use_listitem=True):
+def set_listitem_to_menunode(set_listitem_to_menunode, skin, label=None, icon=None, path=None, target=None, use_listitem=True, menu_labels=None):
     if not set_listitem_to_menunode or not skin:
         return
     item = {'label': label, 'icon': icon, 'path': path, 'target': target}
@@ -95,7 +97,8 @@ def set_listitem_to_menunode(set_listitem_to_menunode, skin, label=None, icon=No
         xbmcgui.Dialog().ok(heading=get_localized(32068), message=get_localized(32067))
         return
 
-    MenuNode(skin, menufiles=set_listitem_to_menunode.split('||')).set_item_to_node(item)
+    menulabels = menu_labels.split('||') if menu_labels else None
+    MenuNode(skin, menufiles=set_listitem_to_menunode.split('||'), menulabels=menulabels).set_item_to_node(item)
 
 
 def set_shortcut(set_shortcut, use_rawpath=False):
